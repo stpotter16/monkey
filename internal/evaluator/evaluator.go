@@ -3,6 +3,7 @@ package evaluator
 import (
 	"monkey/internal/ast"
 	"monkey/internal/object"
+	"monkey/internal/token"
 )
 
 var (
@@ -25,6 +26,10 @@ func Eval(node ast.Node) object.Object {
 
 	case *ast.Boolean:
 		return nativeBoolToBooleanObject(node.Value)
+
+	case *ast.PrefixExpression:
+		right := Eval(node.Right)
+		return evalPrefixOperator(node.Operator, right)
 	}
 
 	return nil
@@ -46,4 +51,26 @@ func nativeBoolToBooleanObject(input bool) object.Object {
 	}
 
 	return FALSE
+}
+
+func evalPrefixOperator(operator string, right object.Object) object.Object {
+	switch operator {
+	case token.BANG:
+		return evalBangOperator(right)
+	default:
+		return NULL
+	}
+}
+
+func evalBangOperator(right object.Object) object.Object {
+	switch right {
+	case TRUE:
+		return FALSE
+	case FALSE:
+		return TRUE
+	case NULL:
+		return TRUE
+	default:
+		return FALSE
+	}
 }
